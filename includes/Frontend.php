@@ -1299,6 +1299,12 @@ class Frontend {
             '--fcu-badge-color'     => $d['badge_text_color'],
             '--fcu-badge-border'    => $d['badge_border_size'] . 'px solid ' . $d['badge_border_color'],
             '--fcu-badge-radius'    => $d['badge_radius'] . 'px',
+            '--fcu-timer-bg'        => $d['timer_bg'],
+            '--fcu-timer-size'      => $d['timer_text_size'] . 'px',
+            '--fcu-timer-color'     => $d['timer_text_color'],
+            '--fcu-timer-digit-color' => $d['timer_digit_color'],
+            '--fcu-timer-border'    => $d['timer_border_size'] . 'px solid ' . $d['timer_border_color'],
+            '--fcu-timer-radius'    => $d['timer_radius'] . 'px',
             '--fcu-label-bg'        => $d['label_bg'],
             '--fcu-label-size'      => $d['label_text_size'] . 'px',
             '--fcu-label-color'     => $d['label_text_color'],
@@ -1351,6 +1357,15 @@ class Frontend {
                     $vars['--fcu-wrap-m' . $side] = $value;
                 }
             }
+        }
+        // The stylesheet sets width: 100% (an auto width shrinks to its content
+        // inside a flex or grid container), so side margins in pixels come off it.
+        $side_px = 0;
+        foreach (['r', 'l'] as $side) {
+            $side_px += (int) ($vars['--fcu-wrap-m' . $side] ?? 0); // 'auto' and unset count 0
+        }
+        if ($side_px > 0) {
+            $vars['--fcu-width'] = 'calc(100% - ' . $side_px . 'px)';
         }
         $style = '';
         foreach ($vars as $name => $value) {

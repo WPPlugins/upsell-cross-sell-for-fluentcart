@@ -1211,6 +1211,24 @@ class Admin {
                                 <?php $this->design_color_field('badge_border_color', __('Border color', 'upsell-cross-sell-for-fluentcart')); ?>
                             </details>
 
+                            <details class="fcu-field-group fcu-design-section" x-show="!isPostPurchaseWidget()">
+                                <summary><?php esc_html_e('Countdown banner', 'upsell-cross-sell-for-fluentcart'); ?></summary>
+                                <p class="description" x-show="!currentOffer.countdown_enabled"><?php esc_html_e('Shown when the countdown timer is turned on for this offer.', 'upsell-cross-sell-for-fluentcart'); ?></p>
+                                <?php $this->design_color_field('timer_bg', __('Background color', 'upsell-cross-sell-for-fluentcart')); ?>
+                                <label class="fcu-label-spaced"><?php esc_html_e('Text size and color', 'upsell-cross-sell-for-fluentcart'); ?></label>
+                                <div class="fcu-design-inline">
+                                    <?php $this->design_size_field('timer_text_size', '', __('Countdown text size', 'upsell-cross-sell-for-fluentcart')); ?>
+                                    <?php $this->design_color_field('timer_text_color', '', __('Countdown text color', 'upsell-cross-sell-for-fluentcart')); ?>
+                                </div>
+                                <?php $this->design_color_field('timer_digit_color', __('Number color', 'upsell-cross-sell-for-fluentcart')); ?>
+                                <div class="fcu-design-grid fcu-label-spaced">
+                                    <?php $this->design_size_field('timer_border_size', __('Border size', 'upsell-cross-sell-for-fluentcart')); ?>
+                                    <?php $this->design_size_field('timer_radius', __('Corner radius', 'upsell-cross-sell-for-fluentcart')); ?>
+                                </div>
+                                <?php $this->design_color_field('timer_border_color', __('Border color', 'upsell-cross-sell-for-fluentcart')); ?>
+                                <p class="description"><?php esc_html_e('Space around and inside the banner is under Size and spacing, Countdown.', 'upsell-cross-sell-for-fluentcart'); ?></p>
+                            </details>
+
                             <details class="fcu-field-group fcu-design-section">
                                 <summary><?php esc_html_e('Discount label', 'upsell-cross-sell-for-fluentcart'); ?></summary>
                                 <?php $this->design_color_field('label_bg', __('Background color', 'upsell-cross-sell-for-fluentcart')); ?>

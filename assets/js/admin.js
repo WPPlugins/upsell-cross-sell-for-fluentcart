@@ -1169,6 +1169,12 @@ function upfluentUpsApp() {
                 '--fcu-badge-color': d.badge_text_color,
                 '--fcu-badge-border': px(d.badge_border_size) + ' solid ' + d.badge_border_color,
                 '--fcu-badge-radius': px(d.badge_radius),
+                '--fcu-timer-bg': d.timer_bg,
+                '--fcu-timer-size': px(d.timer_text_size),
+                '--fcu-timer-color': d.timer_text_color,
+                '--fcu-timer-digit-color': d.timer_digit_color,
+                '--fcu-timer-border': px(d.timer_border_size) + ' solid ' + d.timer_border_color,
+                '--fcu-timer-radius': px(d.timer_radius),
                 '--fcu-label-bg': d.label_bg,
                 '--fcu-label-size': px(d.label_text_size),
                 '--fcu-label-color': d.label_text_color,
@@ -1209,6 +1215,8 @@ function upfluentUpsApp() {
                     if (!vars['--fcu-wrap-m' + side]) vars['--fcu-wrap-m' + side] = margins[side];
                 });
             }
+            var sidePx = (parseInt(vars['--fcu-wrap-mr'], 10) || 0) + (parseInt(vars['--fcu-wrap-ml'], 10) || 0);
+            if (sidePx > 0) vars['--fcu-width'] = 'calc(100% - ' + sidePx + 'px)';
             return Object.keys(vars).map(function (name) { return name + ':' + vars[name] + ';'; }).join('');
         },
 

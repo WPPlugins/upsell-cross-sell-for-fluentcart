@@ -4,7 +4,7 @@ Tags: fluentcart, fluent cart, upsell, cross-sell, frequently bought together
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,10 @@ At [upfluent.io/support](https://upfluent.io/support/).
 10. All offers in one list, with impressions, conversions, conversion rate, revenue and each offer's shortcode.
 
 == Changelog ==
+
+= 2.3.1 =
+* Fixed: an offer set to Full width now fills the space it is placed in when your theme or page builder lays the product page out with flexbox. Before, it could be only as wide as its content.
+* New: Design tab, Countdown banner. Set the banner's background, text size and color, number color, border and corner radius.
 
 = 2.3.0 =
 * Design tab, Size and spacing: each part of the offer now has a simple choice for the space outside and inside it (Default, None, Small, Medium, Large), with Custom for exact pixels per side. Spacing you already set is kept; values that match no preset show as Custom.
