@@ -154,6 +154,7 @@ class Admin {
             'currency'       => Frontend::get_currency_config(),
             'designDefaults' => Offer::get_design_defaults(),
             'spacingElements' => Offer::SPACING_ELEMENTS,
+            'spacingPresets'  => Offer::SPACING_PRESETS,
             'templatePresets' => array_map([Offer::class, 'template_presets'], array_combine(Offer::TEMPLATES, Offer::TEMPLATES)),
             'templateHints'  => array_map(function ($m) { return $m[1]; }, Offer::get_template_choices()),
             'layoutHints'    => array_map(function ($m) { return $m[1]; }, Offer::get_layout_choices()),
@@ -1055,13 +1056,17 @@ class Admin {
                                 <p class="description fcu-label-spaced"><?php esc_html_e('Never wider than the space it is placed in. On narrow screens it shrinks to fit.', 'upsell-cross-sell-for-fluentcart'); ?></p>
                                 <p class="description" x-show="isPostPurchaseWidget() && currentOffer.design.width_mode !== 'fixed'"><?php esc_html_e('On the thank-you page a full-width offer is at most 480px wide. Choose a fixed width for another size.', 'upsell-cross-sell-for-fluentcart'); ?></p>
 
+                                <?php // Each part gets one preset per side of its edge (outside = margin,
+                                      // inside = padding). A preset only fills the same four stored
+                                      // numbers, so nothing new is saved; values that match no preset
+                                      // show as Custom with their boxes open. ?>
                                 <table class="fcu-spacing">
-                                    <caption class="screen-reader-text"><?php esc_html_e('Margin and padding in pixels: top, right, bottom, left', 'upsell-cross-sell-for-fluentcart'); ?></caption>
+                                    <caption class="screen-reader-text"><?php esc_html_e('Space outside and inside each part of the offer', 'upsell-cross-sell-for-fluentcart'); ?></caption>
                                     <thead>
                                         <tr>
                                             <th scope="col"></th>
-                                            <th scope="col"><?php esc_html_e('Margin (outside)', 'upsell-cross-sell-for-fluentcart'); ?></th>
-                                            <th scope="col"><?php esc_html_e('Padding (inside)', 'upsell-cross-sell-for-fluentcart'); ?></th>
+                                            <th scope="col"><?php esc_html_e('Space outside (margin)', 'upsell-cross-sell-for-fluentcart'); ?></th>
+                                            <th scope="col"><?php esc_html_e('Space inside (padding)', 'upsell-cross-sell-for-fluentcart'); ?></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1075,22 +1080,50 @@ class Admin {
                                             'btn' => __('Buttons', 'upsell-cross-sell-for-fluentcart'),
                                         ];
                                         $side_labels = [__('Top', 'upsell-cross-sell-for-fluentcart'), __('Right', 'upsell-cross-sell-for-fluentcart'), __('Bottom', 'upsell-cross-sell-for-fluentcart'), __('Left', 'upsell-cross-sell-for-fluentcart')];
-                                        $prop_labels = ['margin' => __('Margin', 'upsell-cross-sell-for-fluentcart'), 'padding' => __('Padding', 'upsell-cross-sell-for-fluentcart')];
+                                        $prop_labels = ['margin' => __('Space outside', 'upsell-cross-sell-for-fluentcart'), 'padding' => __('Space inside', 'upsell-cross-sell-for-fluentcart')];
+                                        $preset_labels = ['default' => __('Default', 'upsell-cross-sell-for-fluentcart')];
+                                        $preset_names = [
+                                            'none'   => __('None', 'upsell-cross-sell-for-fluentcart'),
+                                            'small'  => __('Small', 'upsell-cross-sell-for-fluentcart'),
+                                            'medium' => __('Medium', 'upsell-cross-sell-for-fluentcart'),
+                                            'large'  => __('Large', 'upsell-cross-sell-for-fluentcart'),
+                                        ];
+                                        foreach (Offer::SPACING_PRESETS as $preset => $preset_px) {
+                                            /* translators: 1: preset name, e.g. Small; 2: number of pixels */
+                                            $preset_labels[$preset] = $preset_px > 0 ? sprintf(__('%1$s (%2$dpx)', 'upsell-cross-sell-for-fluentcart'), $preset_names[$preset] ?? $preset, $preset_px) : ($preset_names[$preset] ?? $preset);
+                                        }
+                                        $preset_labels['custom'] = __('Custom', 'upsell-cross-sell-for-fluentcart');
                                         foreach (Offer::SPACING_ELEMENTS as $el) :
                                             ?>
                                             <tr x-show="spacingApplies('<?php echo esc_js($el); ?>')">
                                                 <th scope="row"><?php echo esc_html($spacing_labels[$el]); ?></th>
-                                                <?php foreach (['margin', 'padding'] as $prop) : ?>
+                                                <?php foreach (['margin', 'padding'] as $prop) : $spacing_key = $el . '_' . $prop; ?>
                                                     <td data-label="<?php echo esc_attr($prop_labels[$prop]); ?>">
-                                                        <span class="fcu-spacing__box">
+                                                        <select class="fcu-spacing__preset"
+                                                                aria-label="<?php
+                                                                    /* translators: 1: part of the offer, e.g. Title row; 2: Space outside or Space inside */
+                                                                    echo esc_attr(sprintf(__('%1$s, %2$s', 'upsell-cross-sell-for-fluentcart'), $spacing_labels[$el], $prop_labels[$prop]));
+                                                                ?>"
+                                                                :value="spacingPreset('<?php echo esc_js($spacing_key); ?>')"
+                                                                @change="setSpacingPreset('<?php echo esc_js($spacing_key); ?>', $event.target.value)">
+                                                            <?php foreach ($preset_labels as $preset => $preset_label) : ?>
+                                                                <option value="<?php echo esc_attr($preset); ?>"><?php echo esc_html($preset_label); ?></option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                        <?php // Editing a box pins it to Custom, so it stays open while the
+                                                              // numbers pass through a preset's (or are all cleared). ?>
+                                                        <span class="fcu-spacing__box" x-show="spacingPreset('<?php echo esc_js($spacing_key); ?>') === 'custom'"
+                                                              @focusin="spacingCustom['<?php echo esc_js($spacing_key); ?>'] = true">
                                                             <?php foreach ($side_labels as $i => $side) : ?>
-                                                                <input type="number" min="0" max="200" placeholder="&ndash;"
-                                                                       title="<?php echo esc_attr($side); ?>"
-                                                                       aria-label="<?php
-                                                                           /* translators: 1: part of the offer, e.g. Title row; 2: Margin or Padding; 3: Top, Right, Bottom or Left */
-                                                                           echo esc_attr(sprintf(__('%1$s, %2$s, %3$s', 'upsell-cross-sell-for-fluentcart'), $spacing_labels[$el], $prop_labels[$prop], $side));
-                                                                       ?>"
-                                                                       x-model="currentOffer.design.<?php echo esc_attr($el . '_' . $prop); ?>[<?php echo (int) $i; ?>]">
+                                                                <label class="fcu-spacing__side">
+                                                                    <span><?php echo esc_html($side); ?></span>
+                                                                    <input type="number" min="0" max="200" placeholder="&ndash;"
+                                                                           aria-label="<?php
+                                                                               /* translators: 1: part of the offer, e.g. Title row; 2: Space outside or Space inside; 3: Top, Right, Bottom or Left */
+                                                                               echo esc_attr(sprintf(__('%1$s, %2$s, %3$s', 'upsell-cross-sell-for-fluentcart'), $spacing_labels[$el], $prop_labels[$prop], $side));
+                                                                           ?>"
+                                                                           x-model="currentOffer.design.<?php echo esc_attr($spacing_key); ?>[<?php echo (int) $i; ?>]">
+                                                                </label>
                                                             <?php endforeach; ?>
                                                         </span>
                                                     </td>
@@ -1099,7 +1132,7 @@ class Admin {
                                         <?php endforeach; ?>
                                     </tbody>
                                 </table>
-                                <p class="description"><?php esc_html_e('Pixels, in the order top, right, bottom, left. Leave a box empty to keep the default.', 'upsell-cross-sell-for-fluentcart'); ?></p>
+                                <p class="description"><?php esc_html_e('Default keeps the style’s own spacing. A preset adds space above and below (outside) or on all four sides (inside). Choose Custom to set each side in pixels; an empty box keeps the default.', 'upsell-cross-sell-for-fluentcart'); ?></p>
                             </details>
 
                             <?php // Grouped into collapsible sections so the preview stays in view;

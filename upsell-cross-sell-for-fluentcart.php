@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Upsell & Cross-Sell for FluentCart
  * Description: Lightweight upsell and cross-sell offers for FluentCart. Frequently bought together bundles, product page cross-sells, and post-purchase offers with discount support and analytics.
- * Version: 2.2.2
+ * Version: 2.3.0
  * Author: upfluent.io
  * Author URI: https://upfluent.io/
  * Requires at least: 6.5
@@ -21,7 +21,7 @@ if (defined('UPFLUENT_UPS_VERSION')) {
     return;
 }
 
-define('UPFLUENT_UPS_VERSION', '2.2.2');
+define('UPFLUENT_UPS_VERSION', '2.3.0');
 define('UPFLUENT_UPS_FILE', __FILE__);
 define('UPFLUENT_UPS_DIR', plugin_dir_path(__FILE__));
 define('UPFLUENT_UPS_URL', plugin_dir_url(__FILE__));

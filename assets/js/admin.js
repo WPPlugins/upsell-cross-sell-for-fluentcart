@@ -52,6 +52,7 @@ function upfluentUpsApp() {
         loading: false,
         loadError: false,   // the list request failed (not the same as no offers)
         saving: false,
+        spacingCustom: {},  // margin/padding boxes opened with Custom, e.g. { wrap_margin: true }
         notification: '',
         notificationType: 'success',
         notificationTimer: null,
@@ -307,6 +308,58 @@ function upfluentUpsApp() {
             return true;
         },
 
+        /** The four stored sides of one margin or padding, blanks as ''. */
+        spacingBox: function (key) {
+            var box = (this.currentOffer.design || {})[key];
+            box = Array.isArray(box) ? box : [];
+            return [0, 1, 2, 3].map(function (i) {
+                var v = box[i];
+                return (v === undefined || v === null) ? '' : String(v).trim();
+            });
+        },
+
+        /**
+         * What a preset stores. Margin presets set top and bottom only, so a
+         * fixed-width offer keeps its left/centre/right alignment; padding
+         * presets set all four sides.
+         */
+        spacingPresetBox: function (key, px) {
+            return /_margin$/.test(key) ? [px, '', px, ''] : [px, px, px, px];
+        },
+
+        /**
+         * The preset a stored box shows as: 'default' when every side is
+         * blank, a preset when the numbers are exactly that preset's, and
+         * 'custom' for anything else (so values saved before presets existed
+         * stay as they are) or once the merchant chose Custom.
+         */
+        spacingPreset: function (key) {
+            if (this.spacingCustom[key]) return 'custom';
+            var box = this.spacingBox(key).join(',');
+            if (box === ',,,') return 'default';
+            var presets = upfluentUpsAdmin.spacingPresets || {};
+            for (var name in presets) {
+                if (this.spacingPresetBox(key, presets[name]).join(',') === box) return name;
+            }
+            return 'custom';
+        },
+
+        /** Custom keeps the current numbers and opens the boxes for editing. */
+        setSpacingPreset: function (key, name) {
+            var presets = upfluentUpsAdmin.spacingPresets || {};
+            if (name === 'custom') {
+                this.spacingCustom[key] = true;
+                return;
+            }
+            delete this.spacingCustom[key];
+            if (!this.currentOffer.design) return;
+            if (name === 'default') {
+                this.currentOffer.design[key] = ['', '', '', ''];
+            } else if (Object.prototype.hasOwnProperty.call(presets, name)) {
+                this.currentOffer.design[key] = this.spacingPresetBox(key, presets[name]);
+            }
+        },
+
         layoutHint: function () {
             return (upfluentUpsAdmin.layoutHints || {})[this.designLayout()] || '';
         },
@@ -367,6 +420,8 @@ function upfluentUpsApp() {
          * against undefined (covers offers saved by older plugin versions).
          */
         normalizeOffer: function (offer) {
+            // A newly loaded offer shows each box as what its numbers say.
+            this.spacingCustom = {};
             var defaults = {
                 offer_type: 'frequently_bought_together',
                 trigger_mode: 'all_products',

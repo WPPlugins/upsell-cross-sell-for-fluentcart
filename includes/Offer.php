@@ -1136,6 +1136,14 @@ class Offer {
     const SPACING_ELEMENTS = ['wrap', 'head', 'badge', 'timer', 'rows', 'btn'];
 
     /**
+     * Spacing presets offered in the editor, in pixels. A preset is only a
+     * shortcut: choosing one fills the element's stored box (margin: top and
+     * bottom, so a fixed width keeps its alignment; padding: all four sides).
+     * Nothing about the preset itself is saved.
+     */
+    const SPACING_PRESETS = ['none' => 0, 'small' => 8, 'medium' => 16, 'large' => 24];
+
+    /**
      * Widget layouts. A layout rearranges the DOM; a skin only recolours it,
      * so the two are independent — any skin can be worn with any layout.
      * Only the FBT widget implements `amazon`; every other type ignores it.
