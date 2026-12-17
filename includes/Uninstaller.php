@@ -25,7 +25,7 @@ class Uninstaller
 {
     public static function run(): void
     {
-        // Offers sidebar: cached feed and each administrator's closed offers.
+        // Left by 2.3.1 and older (offers are bundled since 2.3.2): cached feed and closed offers.
         delete_transient('upfluent_ups_promotions');
         delete_metadata('user', 0, 'upfluent_ups_promos_dismissed', '', true);
 

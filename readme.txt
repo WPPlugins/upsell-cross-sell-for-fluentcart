@@ -4,7 +4,7 @@ Tags: fluentcart, fluent cart, upsell, cross-sell, frequently bought together
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 2.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,7 +89,9 @@ Links to FluentCart in this plugin carry upfluent.io's affiliate reference. Buyi
 
 == External services ==
 
-On this plugin's own settings screen (never elsewhere in the admin) it shows an "offers" card and a "Get updates" card. To fill the offers card, the plugin asks upfluent.io for the current offers (https://upfluent.io/wp-json/upfluent/v1/promotions), at most every 6 to 12 hours and only while an administrator has the screen open. No data about your site, users or store is sent (upfluent.io sees your server's IP address and the plugin version, as any web request shows). Offers are Fluent product deals (affiliate links), other UpFluent plugins and sponsors, and are labelled as such. Each administrator can close an offer; after closing one, a one-click "Why hide this?" question appears. Only if you pick an answer, the offer id, your answer and this plugin's name are sent to upfluent.io. Add `define( 'UPFLUENT_HIDE_OFFERS', true );` to wp-config.php to turn the offers off and stop all requests. The "Get updates" card is a plain link to https://upfluent.io/updates/. Service: upfluent.io. Privacy policy: https://upfluent.io/privacy/.
+This plugin makes no requests to any outside server and sends no data anywhere.
+
+On its own settings screen (never elsewhere in the admin) it shows an "offers" card and a "Get updates" card to administrators. The offers are a fixed list that ships inside the plugin, one shown at random; nothing is downloaded to fill it. Offers are Fluent product recommendations (affiliate links, marked as such, linking straight to the product's site), other UpFluent plugins, and at times a deal or a sponsor, each labelled as such. A link is only followed if you click it. The "Get updates" card is a plain link to https://upfluent.io/updates/. Terms of use: https://upfluent.io/terms/. Privacy policy: https://upfluent.io/privacy-policy/.
 
 == Frequently Asked Questions ==
 
@@ -118,7 +120,7 @@ Offers are stored as WordPress posts, analytics in one table in your WordPress d
 Nothing personal for longer than an hour, and it sets no cookies. To count an offer's impression once per visitor per hour, the visitor's IP address is turned into a salted hash, which is kept for one hour as the name of a WordPress transient. In the shopper's browser it keeps two values per offer in local storage: when a countdown ends (`upfluent_ups_cd_` and the offer ID) and when the offer was last counted as seen (`upfluent_ups_imp_` and the offer ID). Cart lines added by an offer carry the offer's ID, which stays on the order.
 
 = Does this plugin send data anywhere? =
-It collects no data about your site or customers. The only outside request it makes is the offers feed from upfluent.io (and, only if you pick a reason after closing an offer, that answer); see External services.
+It collects no data about your site or customers. It makes no outside requests; the offers card on its settings screen is a list built into the plugin.
 
 = Where do I get support? =
 At [upfluent.io/support](https://upfluent.io/support/).
@@ -137,6 +139,9 @@ At [upfluent.io/support](https://upfluent.io/support/).
 10. All offers in one list, with impressions, conversions, conversion rate, revenue and each offer's shortcode.
 
 == Changelog ==
+
+= 2.3.2 =
+* The offers card on the settings screen now uses a list built into the plugin. The plugin no longer contacts upfluent.io for it, and the close button and its question are gone.
 
 = 2.3.1 =
 * Fixed: an offer set to Full width now fills the space it is placed in when your theme or page builder lays the product page out with flexbox. Before, it could be only as wide as its content.
